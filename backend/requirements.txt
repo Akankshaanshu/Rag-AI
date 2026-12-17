@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+pydantic
+pypdf
+tiktoken
+faiss-cpu
+numpy
+openai
+reportlab
+sentence-transformers
+python-multipart
+langchain_community
