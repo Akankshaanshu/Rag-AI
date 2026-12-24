@@ -1,36 +1,231 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# RAG AI – Intelligent Document Question Answering System
+
+## Overview
+
+RAG AI is a Retrieval-Augmented Generation (RAG) application that allows users to upload PDF documents and interact with their content using natural language.
+
+The application processes uploaded documents, extracts and splits the content into smaller chunks, generates vector embeddings, and stores them in a FAISS vector index. When a user asks a question, the system retrieves relevant document context and uses a locally running Large Language Model (LLM) through Ollama to generate context-aware responses.
+
+The application is designed to run locally without depending on paid OpenAI API services.
+
+## Key Features
+
+- **PDF Document Ingestion:** Upload and process PDF documents.
+- **Text Extraction:** Extract meaningful content from uploaded PDFs.
+- **Document Chunking:** Split large documents into smaller manageable chunks.
+- **Embedding Generation:** Generate semantic embeddings using Sentence Transformers.
+- **Vector Search:** Store and retrieve relevant document chunks using FAISS.
+- **Context-Aware Responses:** Generate answers using retrieved document context.
+- **Local LLM Integration:** Use Ollama with the Phi model for local inference.
+- **REST API:** Backend APIs built using FastAPI.
+- **Containerization:** Docker-based deployment.
+- **Kubernetes Deployment:** Deploy and manage application components using Kubernetes and Minikube.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Next.js |
+| Backend | Python, FastAPI |
+| LLM | Ollama (Phi) |
+| RAG Framework | Retrieval-Augmented Generation |
+| Embedding Model | all-MiniLM-L6-v2 |
+| Vector Database | FAISS |
+| Document Format | PDF |
+| Containerization | Docker |
+| Orchestration | Kubernetes |
+| Local Kubernetes | Minikube |
+
+## Architecture
+
+The application follows a Retrieval-Augmented Generation workflow.
+
+1. User uploads a PDF document through the frontend.
+2. FastAPI receives the document through the ingestion API.
+3. Text is extracted and divided into smaller chunks.
+4. Sentence Transformers generates vector embeddings for each chunk.
+5. FAISS stores the embeddings for efficient similarity search.
+6. User submits a question through the frontend.
+7. The backend converts the question into an embedding.
+8. FAISS retrieves the most relevant document chunks.
+9. Retrieved context is passed to the Ollama-hosted Phi model.
+10. The LLM generates a response based on the retrieved information.
+
+## Project Structure
+
+```text
+Rag-AI/
+│
+├── backend/
+│   ├── main.py
+│   ├── requirements.txt
+│   ├── index.faiss
+│   └── chunks.json
+│
+├── frontend/
+│   ├── src/
+│   └── package.json
+│
+├── .gitignore
+└── README.md
+```
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+Install the following tools:
+
+- Python 3.10+
+- Node.js and npm
+- Docker
+- Ollama
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+
+cd Rag-AI
+```
+
+### 2. Configure Ollama
+
+Install Ollama and download the Phi model:
+
+```bash
+ollama pull phi
+```
+
+Start Ollama:
+
+```bash
+ollama serve
+```
+
+Ensure the Ollama service is running before starting the backend.
+
+### 3. Start the Backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create a Python virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate the environment.
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+Linux:
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Start the FastAPI application:
+
+```bash
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Backend API:
+
+```text
+http://localhost:8000
+```
+
+API documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+### 4. Start the Frontend
+
+Open another terminal:
+
+```bash
+cd frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the Next.js application:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Frontend URL:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```text
+http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API Endpoints
 
-## Learn More
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Check backend health |
+| POST | `/ingest` | Upload and process PDF documents |
+| POST | `/chat` | Ask questions using ingested documents |
 
-To learn more about Next.js, take a look at the following resources:
+## Vector Storage
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The application uses FAISS for vector similarity search.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The generated vector index and associated document chunks are stored locally:
 
-## Deploy on Vercel
+- `index.faiss` – Stores document embeddings.
+- `chunks.json` – Stores the corresponding text chunks.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+These artifacts can be regenerated by running the document ingestion process.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Containerization and Kubernetes
+
+The application can be containerized using Docker and deployed on Kubernetes.
+
+The Kubernetes deployment includes:
+
+- Backend Deployment and Service.
+- Frontend Deployment and NodePort Service.
+- Persistent Volume Claim for backend storage.
+- Kubernetes health probes for application monitoring.
+
+Local Kubernetes testing is performed using Minikube.
+
+## Future Enhancements
+
+- Support for multiple document formats.
+- Improved document retrieval and ranking.
+- Integration with AWS Bedrock.
+- Cloud-based deployment using AWS services.
+- Authentication and role-based access control.
+- Monitoring and logging integration.
+- Automated CI/CD pipeline using Jenkins or GitHub Actions.
+
+## Author
+
+Developed as a hands-on project to explore Generative AI, Retrieval-Augmented Generation, LLM integration, and DevOps practices.
