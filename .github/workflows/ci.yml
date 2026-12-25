@@ -11,24 +11,33 @@ on:
       - main
 
 jobs:
-  build:
-    name: Build and Validate Application
+
+  backend:
+    name: Backend Validation
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      - name: Setup backend environment 
+        uses: ./.github/actions/setup-backend
+        
 
-      - name: Install Backend Dependencies
+      
+
+      - name: Validate Python Syntax
         working-directory: backend
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          python -m compileall -q .
+
+  frontend:
+    name: Frontend Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
